@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenAI API Key Checker</title>
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg-color: #ffffff;
+    --text-color: #333333;
+    --card-bg: #f5f5f5;
+    --valid-color: #4CAF50;
+    --valid-bg: #f0fff0;
+    --invalid-color: #f44336;
+    --invalid-bg: #fff0f0;
+    --checking-color: #2196F3;
+    --checking-bg: #f0f8ff;
+    --button-color: #4CAF50;
+    --button-text: white;
+    --disabled-color: #cccccc;
+    --border-color: #ddd;
+    --sidebar-bg: #f8f9fa;
+    --header-bg: #343a40;
+    --header-text: #ffffff;
+  }
+  
+  .dark-mode {
+    --bg-color: #1e1e1e;
+    --text-color: #e0e0e0;
+    --card-bg: #2d2d2d;
+    --valid-color: #81c784;
+    --valid-bg: #1b3a1b;
+    --invalid-color: #e57373;
+    --invalid-bg: #3a1b1b;
+    --checking-color: #64b5f6;
+    --checking-bg: #1b293a;
+    --button-color: #388e3c;
+    --button-text: white;
+    --disabled-color: #555555;
+    --border-color: #444;
+    --sidebar-bg: #2d2d2d;
+    --header-bg: #212529;
+    --header-text: #e0e0e0;
+  }
+  
+  body { 
+    font-family: 'Segoe UI', Arial, sans-serif; 
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s, color 0.3s;
+    padding: 0;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .container-fluid {
+    flex: 1 0 auto;
+  }
+  
+  .app-header {
+    background-color: var(--header-bg);
+    color: var(--header-text);
+    padding: 1rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+  
+  .logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+  }
+  
+  .logo i {
+    margin-right: 10px;
+    font-size: 1.8rem;
+  }
+  
+  .sidebar {
+    background-color: var(--sidebar-bg);
+    padding: 20px;
+    height: calc(100vh - 70px);
+    position: sticky;
+    top: 70px;
+    overflow-y: auto;
+    border-right: 1px solid var(--border-color);
+    transition: background-color 0.3s;
+  }
+  
+  .main-content {
+    padding: 20px;
+  }
+  
+  textarea { 
+    width: 100%; 
+    height: 150px; 
+    margin-bottom: 10px; 
+    padding: 8px; 
+    border: 1px solid var(--border-color); 
+    border-radius: 4px;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+  }
+  
+  .btn-custom { 
+    background-color: var(--button-color); 
+    color: var(--button-text); 
+    border: none; 
+  }
+  
+  .btn-custom:disabled { 
+    background-color: var(--disabled-color); 
+    cursor: not-allowed; 
+  }
+  
+  .result { 
+    margin-top: 10px; 
+    padding: 10px; 
+    border: 1px solid var(--border-color); 
+    border-radius: 5px;
+    background-color: var(--card-bg);
+  }
+  
+  .valid { 
+    color: var(--valid-color); 
+    background-color: var(--valid-bg); 
+    border-color: var(--valid-color); 
+  }
+  
+  .invalid { 
+    color: var(--invalid-color); 
+    background-color: var(--invalid-bg); 
+    border-color: var(--invalid-color); 
+  }
+  
+  .checking { 
+    color: var(--checking-color); 
+    background-color: var(--checking-bg); 
+    border-color: var(--checking-color); 
+  }
+  
+  .spinner { 
+    display: inline-block; 
+    width: 16px; 
+    height: 16px; 
+    border: 3px solid rgba(0,0,0,0.1); 
+    border-radius: 50%; 
+    border-top-color: var(--checking-color); 
+    animation: spin 1s ease-in-out infinite; 
+    margin-right: 8px; 
+    vertical-align: middle; 
+  }
+  
+  @keyframes spin { to { transform: rotate(360deg); } }
+  
+  .settings { 
+    margin-bottom: 15px; 
+    padding: 10px; 
+    background-color: var(--card-bg); 
+    border-radius: 4px; 
+  }
+  
+  .settings label { 
+    margin-right: 10px; 
+  }
+  
+  .settings input[type="text"] { 
+    width: 100%; 
+    padding: 5px;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+  }
+  
+  .settings input[type="checkbox"] { 
+    margin-right: 5px; 
+  }
+  
+  .settings input[type="number"] { 
+    width: 60px; 
+    padding: 5px;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+  }
+  
+  .proxy-info { 
+    font-size: 12px; 
+    color: var(--text-color); 
+    opacity: 0.8;
+    margin-top: 5px; 
+  }
+  
+  .actions { 
+    margin-top: 10px; 
+    display: flex; 
+    gap: 10px; 
+    flex-wrap: wrap; 
+  }
+  
+  .summary { 
+    margin-top: 15px; 
+    padding: 10px; 
+    background-color: var(--card-bg); 
+    border-radius: 4px; 
+  }
+  
+  .summary-item { 
+    margin-bottom: 5px; 
+  }
+  
+  .progress-bar { 
+    height: 20px; 
+    background-color: var(--card-bg); 
+    border-radius: 4px; 
+    margin-top: 10px; 
+    overflow: hidden; 
+  }
+  
+  .progress-fill { 
+    height: 100%; 
+    background-color: var(--button-color); 
+    transition: width 0.3s ease; 
+  }
+  
+  .export-btn { 
+    background-color: #2196F3; 
+  }
+  
+  .batch-settings { 
+    margin-top: 10px; 
+  }
+  
+  .batch-settings label { 
+    display: inline-block; 
+    margin-right: 10px; 
+  }
+  
+  .theme-toggle {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--header-text);
+    padding: 5px;
+  }
+  
+  .sidebar-title {
+    font-weight: bold;
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .sidebar-section {
+    margin-bottom: 20px;
+  }
+  
+  .info-box {
+    padding: 10px;
+    background-color: var(--card-bg);
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  
+  .stats-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+  
+  .stats-label {
+    font-weight: 500;
+  }
+  
+  .stats-value {
+    font-weight: bold;
+  }
+  
+  @media (max-width: 768px) {
+    .sidebar {
+      height: auto;
+      position: static;
+    }
+  }
+</style>
+</head>
+<body>
+<!-- Header -->
+<header class="app-header sticky-top">
+  <div class="container-fluid">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <div class="logo">
+          <i class="fas fa-key"></i>
+          <span>OpenAI API Key Checker</span>
+        </div>
+      </div>
+      <div class="col-md-6 text-end">
+        <button class="theme-toggle" onclick="toggleTheme()">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2 d-md-block sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Information</div>
+        <div class="info-box">
+          <p>This tool helps you verify the validity of OpenAI API keys and check which models they can access.</p>
+        </div>
+      </div>
+      
+      <div class="sidebar-section">
+        <div class="sidebar-title">Statistics</div>
+        <div class="info-box">
+          <div class="stats-item">
+            <span class="stats-label">Valid Keys:</span>
+            <span class="stats-value" id="validKeysCount">0</span>
+          </div>
+          <div class="stats-item">
+            <span class="stats-label">Invalid Keys:</span>
+            <span class="stats-value" id="invalidKeysCount">0</span>
+          </div>
+          <div class="stats-item">
+            <span class="stats-label">Error Keys:</span>
+            <span class="stats-value" id="errorKeysCount">0</span>
+          </div>
+          <div class="stats-item">
+            <span class="stats-label">Total:</span>
+            <span class="stats-value" id="totalKeysCount">0</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="sidebar-section">
+        <div class="sidebar-title">Recent Results</div>
+        <div id="recentResults" class="info-box">
+          <p class="text-muted">No results yet</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Main Content Area -->
+    <div class="col-md-9 col-lg-10 main-content">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">API Key Checker</h5>
+        </div>
+        <div class="card-body">
+          <div class="settings">
+            <details>
+              <summary>Advanced Settings</summary>
+              <div class="p-3 mt-2">
+                <div class="mb-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="useProxy" />
+                    <label class="form-check-label" for="useProxy">Use CORS Proxy</label>
+                  </div>
+                  <input type="text" class="form-control mt-2" id="proxyUrl" placeholder="https://cors-anywhere.herokuapp.com/" value="https://corsproxy.io/?" />
+                  <div class="proxy-info">
+                    Using a CORS proxy can help bypass browser restrictions when checking API keys.
+                    <br>Examples: https://corsproxy.io/?, https://cors-anywhere.herokuapp.com/
+                  </div>
+                </div>
+                
+                <div class="batch-settings">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="useBatch" checked />
+                    <label class="form-check-label" for="useBatch">Enable Batch Processing</label>
+                  </div>
+                  <div class="row mt-2">
+                    <div class="col-md-6 mb-2">
+                      <label for="batchSize" class="form-label">Batch Size:</label>
+                      <input type="number" class="form-control" id="batchSize" min="1" max="10" value="3" />
+                    </div>
+                    <div class="col-md-6 mb-2">
+                      <label for="batchDelay" class="form-label">Delay between batches (ms):</label>
+                      <input type="number" class="form-control" id="batchDelay" min="0" max="5000" value="1000" />
+                    </div>
+                  </div>
+                  <div class="proxy-info">
+                    Batch processing helps prevent rate limiting by checking keys in small groups with delays between batches.
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="mb-3">
+            <label for="keys" class="form-label">Paste one API key per line:</label>
+            <textarea class="form-control" id="keys" placeholder="sk-..."></textarea>
+          </div>
+
+          <div class="actions">
+            <button id="checkButton" class="btn btn-success" onclick="checkKeys()">
+              <i class="fas fa-check-circle me-1"></i> Check Keys
+            </button>
+            <button id="clearButton" class="btn btn-secondary" onclick="clearResults()">
+              <i class="fas fa-trash-alt me-1"></i> Clear Results
+            </button>
+            <button id="exportButton" class="btn btn-primary" onclick="exportResults('csv')">
+              <i class="fas fa-file-export me-1"></i> Export Results (CSV)
+            </button>
+          </div>
+
+          <div id="progress" class="mt-4" style="display: none;">
+            <div class="progress">
+              <div id="progressFill" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+            </div>
+            <div id="progressText" class="text-center mt-2">Processing: 0/0</div>
+          </div>
+
+          <div id="summary" class="summary mt-4" style="display: none;">
+            <h5>Summary</h5>
+            <div id="summaryContent"></div>
+          </div>
+
+          <div id="results" class="mt-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-light py-3 border-top mt-auto">
+  <div class="container-fluid text-center">
+    <p class="mb-0 text-muted">
+      &copy; 2023 OpenAI API Key Checker | 
+      <a href="https://www.facebook.com/abkai/" target="_blank" class="text-decoration-none">
+        <i class="fab fa-facebook me-1"></i>ABK Dev
+      </a>
+    </p>
+  </div>
+</footer>
+
+<!-- Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Global variables to store results
+let validKeys = [];
+let invalidKeys = [];
+let errorKeys = [];
+
+// Function to toggle dark/light mode
+function toggleTheme() {
+  document.body.classList.toggle('dark-mode');
+  localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+  
+  // Update theme toggle icon
+  const themeIcon = document.querySelector('.theme-toggle i');
+  if (document.body.classList.contains('dark-mode')) {
+    themeIcon.className = 'fas fa-sun';
+  } else {
+    themeIcon.className = 'fas fa-moon';
+  }
+}
+
+// Check for saved theme preference
+document.addEventListener('DOMContentLoaded', () => {
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+    document.querySelector('.theme-toggle i').className = 'fas fa-sun';
+  }
+});
+
+// Function to update sidebar statistics
+function updateSidebarStats() {
+  document.getElementById('validKeysCount').textContent = validKeys.length;
+  document.getElementById('invalidKeysCount').textContent = invalidKeys.length;
+  document.getElementById('errorKeysCount').textContent = errorKeys.length;
+  document.getElementById('totalKeysCount').textContent = validKeys.length + invalidKeys.length + errorKeys.length;
+  
+  // Update recent results
+  const recentResults = document.getElementById('recentResults');
+  if (validKeys.length + invalidKeys.length + errorKeys.length > 0) {
+    let recentHTML = '';
+    
+    // Show the 3 most recent results
+    const allResults = [...validKeys, ...invalidKeys, ...errorKeys].slice(-3);
+    
+    allResults.forEach(result => {
+      const status = validKeys.includes(result) ? 'valid' : 
+                    invalidKeys.includes(result) ? 'invalid' : 'error';
+      const statusClass = status === 'valid' ? 'text-success' : 'text-danger';
+      const icon = status === 'valid' ? 'check-circle' : 'times-circle';
+      
+      recentHTML += `
+        <div class="mb-2">
+          <i class="fas fa-${icon} ${statusClass}"></i>
+          <span>${result.key.substring(0,6)}...</span>
+        </div>
+      `;
+    });
+    
+    recentResults.innerHTML = recentHTML;
+  } else {
+    recentResults.innerHTML = '<p class="text-muted">No results yet</p>';
+  }
+}
+
+// Function to clear results
+function clearResults() {
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('summary').style.display = 'none';
+  document.getElementById('progress').style.display = 'none';
+  validKeys = [];
+  invalidKeys = [];
+  errorKeys = [];
+  updateSidebarStats();
+}
+
+// Function to update progress bar
+function updateProgress(current, total) {
+  const progressBar = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+  const percentage = (current / total) * 100;
+  
+  progressBar.style.width = percentage + '%';
+  progressText.textContent = `Processing: ${current}/${total}`;
+}
+
+// Function to update summary
+function updateSummary() {
+  const summaryDiv = document.getElementById('summary');
+  const summaryContent = document.getElementById('summaryContent');
+  
+  summaryDiv.style.display = 'block';
+  
+  summaryContent.innerHTML = `
+    <div class="summary-item">✅ Valid keys: ${validKeys.length}</div>
+    <div class="summary-item">❌ Invalid keys: ${invalidKeys.length}</div>
+    <div class="summary-item">⚠️ Error keys: ${errorKeys.length}</div>
+    <div class="summary-item">Total keys processed: ${validKeys.length + invalidKeys.length + errorKeys.length}</div>
+  `;
+  
+  // Update sidebar stats
+  updateSidebarStats();
+}
+
+// Function to export results
+function exportResults(format) {
+  if (validKeys.length === 0 && invalidKeys.length === 0 && errorKeys.length === 0) {
+    alert('No results to export. Please check some keys first.');
+    return;
+  }
+  
+  if (format === 'csv') {
+    let csvContent = 'Key,Status,Details\n';
+    
+    validKeys.forEach(key => {
+      csvContent += `${key.key},Valid,${key.details}\n`;
+    });
+    
+    invalidKeys.forEach(key => {
+      csvContent += `${key.key},Invalid,${key.details}\n`;
+    });
+    
+    errorKeys.forEach(key => {
+      csvContent += `${key.key},Error,${key.details}\n`;
+    });
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'api_key_results.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+}
+
+// Function to check a single key
+async function checkSingleKey(key, useProxy, proxyUrl) {
+  try {
+    // Construct the URL based on proxy settings
+    let url = 'https://api.openai.com/v1/models';
+    if (useProxy && proxyUrl) {
+      url = `${proxyUrl}${url}`;
+    }
+    
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: { 
+        'Authorization': 'Bearer ' + key,
+        'Content-Type': 'application/json'
+      },
+      mode: 'cors' // Explicitly set CORS mode
+    });
+
+    if (res.ok) {
+      try {
+        const data = await res.json();
+        const modelCount = data.data ? data.data.length : 'unknown';
+        return { 
+          status: 'valid', 
+          details: `Access to ${modelCount} models confirmed` 
+        };
+      } catch (e) {
+        return { 
+          status: 'valid', 
+          details: 'Key is valid' 
+        };
+      }
+    } else {
+      try {
+        const data = await res.json();
+        const errorMsg = data.error?.message || `HTTP Error: ${res.status}`;
+        return { 
+          status: 'invalid', 
+          details: errorMsg 
+        };
+      } catch (e) {
+        return { 
+          status: 'invalid', 
+          details: `HTTP Error: ${res.status}` 
+        };
+      }
+    }
+  } catch (err) {
+    // Handle CORS errors specifically
+    if (err.message.includes('CORS') || err.message.includes('cross-origin')) {
+      return { 
+        status: 'error', 
+        details: 'CORS Error: API request blocked by browser. Try enabling the CORS proxy option.' 
+      };
+    } else {
+      return { 
+        status: 'error', 
+        details: err.message 
+      };
+    }
+  }
+}
+
+// Function to process keys in batches
+async function processBatch(keys, startIndex, batchSize, useProxy, proxyUrl) {
+  const endIndex = Math.min(startIndex + batchSize, keys.length);
+  const batch = keys.slice(startIndex, endIndex);
+  const resultsDiv = document.getElementById('results');
+  
+  // Create result divs for this batch
+  const resultDivs = batch.map(key => {
+    const div = document.createElement('div');
+    div.className = 'result checking';
+    
+    // Create and add spinner
+    const spinner = document.createElement('span');
+    spinner.className = 'spinner';
+    div.appendChild(spinner);
+    
+    div.appendChild(document.createTextNode(`Checking key: ${key.substring(0,6)}...`));
+    resultsDiv.appendChild(div);
+    
+    return div;
+  });
+  
+  // Process all keys in this batch concurrently
+  const results = await Promise.all(batch.map(key => checkSingleKey(key, useProxy, proxyUrl)));
+  
+  // Update UI with results
+  for (let i = 0; i < batch.length; i++) {
+    const key = batch[i];
+    const div = resultDivs[i];
+    const result = results[i];
+    
+    div.classList.remove('checking');
+    
+    if (result.status === 'valid') {
+      div.classList.add('valid');
+      div.innerHTML = `✅ VALID: ${key.substring(0,6)}...`;
+      if (result.details) {
+        div.innerHTML += `<br><small>${result.details}</small>`;
+      }
+      validKeys.push({ key, details: result.details });
+    } else if (result.status === 'invalid') {
+      div.classList.add('invalid');
+      div.innerHTML = `❌ INVALID: ${key.substring(0,6)}... (${result.details})`;
+      invalidKeys.push({ key, details: result.details });
+    } else {
+      div.classList.add('invalid');
+      div.innerHTML = `❌ ERROR: ${key.substring(0,6)}... (${result.details})`;
+      errorKeys.push({ key, details: result.details });
+    }
+    
+    // Update sidebar stats as we process
+    updateSidebarStats();
+  }
+  
+  return endIndex;
+}
+
+// Main function to check keys
+async function checkKeys() {
+  const keys = document.getElementById('keys').value.trim().split('\n').filter(k => k.trim() !== '');
+  const resultsDiv = document.getElementById('results');
+  const checkButton = document.getElementById('checkButton');
+  const useProxy = document.getElementById('useProxy').checked;
+  const proxyUrl = document.getElementById('proxyUrl').value.trim();
+  const useBatch = document.getElementById('useBatch').checked;
+  const batchSize = parseInt(document.getElementById('batchSize').value) || 3;
+  const batchDelay = parseInt(document.getElementById('batchDelay').value) || 1000;
+  
+  if (keys.length === 0) {
+    alert('Please enter at least one API key');
+    return;
+  }
+  
+  // Clear previous results
+  clearResults();
+  
+  // Disable button while checking
+  checkButton.disabled = true;
+  checkButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Checking...';
+  
+  // Show progress bar
+  document.getElementById('progress').style.display = 'block';
+  updateProgress(0, keys.length);
+  
+  // Reset result arrays
+  validKeys = [];
+  invalidKeys = [];
+  errorKeys = [];
+  
+  if (useBatch) {
+    // Process keys in batches
+    let processedCount = 0;
+    
+    while (processedCount < keys.length) {
+      processedCount = await processBatch(keys, processedCount, batchSize, useProxy, proxyUrl);
+      updateProgress(processedCount, keys.length);
+      
+      // Add delay between batches if not the last batch
+      if (processedCount < keys.length) {
+        await new Promise(resolve => setTimeout(resolve, batchDelay));
+      }
+    }
+  } else {
+    // Process all keys at once (old behavior)
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      const div = document.createElement('div');
+      div.className = 'result checking';
+      
+      // Create and add spinner
+      const spinner = document.createElement('span');
+      spinner.className = 'spinner';
+      div.appendChild(spinner);
+      
+      div.appendChild(document.createTextNode(`Checking key: ${key.substring(0,6)}...`));
+      resultsDiv.appendChild(div);
+      
+      const result = await checkSingleKey(key, useProxy, proxyUrl);
+      
+      div.classList.remove('checking');
+      
+      if (result.status === 'valid') {
+        div.classList.add('valid');
+        div.innerHTML = `✅ VALID: ${key.substring(0,6)}...`;
+        if (result.details) {
+          div.innerHTML += `<br><small>${result.details}</small>`;
+        }
+        validKeys.push({ key, details: result.details });
+      } else if (result.status === 'invalid') {
+        div.classList.add('invalid');
+        div.innerHTML = `❌ INVALID: ${key.substring(0,6)}... (${result.details})`;
+        invalidKeys.push({ key, details: result.details });
+      } else {
+        div.classList.add('invalid');
+        div.innerHTML = `❌ ERROR: ${key.substring(0,6)}... (${result.details})`;
+        errorKeys.push({ key, details: result.details });
+      }
+      
+      updateProgress(i + 1, keys.length);
+      updateSidebarStats();
+    }
+  }
+  
+  // Update summary
+  updateSummary();
+  
+  // Re-enable button after checking all keys
+  checkButton.disabled = false;
+  checkButton.innerHTML = '<i class="fas fa-check-circle me-1"></i> Check Keys';
+}
+</script>
+</body>
+</html>
